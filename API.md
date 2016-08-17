@@ -1,6 +1,7 @@
-Firstly, architecture of LunaRoad provides 2 ways to work with Lua API:
+Architecture of LunaRoad provides a few ways to work with Lua API:
 
 * Direct binding via lambda-functions.
+* Direct binding via DLR.
 * And .NET API-layer to work with Lua C API.
 
 ## Direct binding
@@ -59,6 +60,32 @@ All additional types you can find in:
 
 ```csharp
 net.r_eg.LunaRoad.Types
+```
+
+## DLR
+
+DLR features are similar to lambda-functions above, except that an binding **fully** automatically generated at runtime ! 
+
+Something like - '.NET API-layer at runtime'. You don't need anything, simply:
+
+```csharp
+dlr.any_function_of_Lua(L, 123, "arg3", ...)
+```
+
+for return value:
+
+```csharp
+var data = dlr.any_function_of_Lua<return_type>(L, 123, "arg3", ...)
+```
+
+For example:
+
+```csharp
+// all this will be generated at runtime:
+dlr.pushcclosure(L, onProc, 0);
+dlr.setglobal(L, "onKeyDown");
+...
+LuaNumber num = dlr.tonumber<LuaNumber>(L, 7);
 ```
 
 ## .NET API-layer

@@ -6,6 +6,8 @@
 
 `net.r_eg.LunaRoad.API`
 
+We recommend to use lambda-functions instead of DLR for develop .NET API-layer, because it faster and more transparent for debug etc.
+
 ### Basic sample
 
 We'll add the [lua_pushnumber](https://www.lua.org/manual/5.1/manual.html#lua_pushnumber) - as you can see v5.1, 5.2, 5.3 contains same signature: 

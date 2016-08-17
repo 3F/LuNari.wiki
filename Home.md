@@ -6,4 +6,10 @@ Welcome to the LunaRoad wiki!
 
 ### LunaRoad
 
-* **[API](API)**  ( [Dev](API.Dev) )
+**[API](API)**  ( [Dev](API.Dev) )
+
+Architecture of LunaRoad provides a few ways to work with Lua API:
+
+* [Direct binding via lambda-functions.](API#direct-binding)
+* [Direct binding via DLR.](API#DLR)
+* [.NET API-layer to work with Lua C API.](API#net-api-layer)
