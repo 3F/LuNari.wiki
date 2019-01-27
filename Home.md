@@ -1,21 +1,21 @@
-Welcome to the LunaRoad wiki!
-
-*Feel free to improve any our pages. Click [Edit] button or Start [new here](https://github.com/3F/LunaRoad/wiki/_new).*
+Welcome to the LuNari wiki !
 
 ----
 
-### LunaRoad
+### LuNari
 
-**[API](API)**  ( [Dev](API.Dev) )
+*Lua for .NET on Conari engine*
 
-Architecture of LunaRoad provides a few ways to work with Lua API:
+Architecture of LuNari provides a few ways to work with Lua:
 
-* [Direct binding via lambda-functions.](API#direct-binding)
-* [Direct binding via DLR.](API#dlr)
-* [.NET API-layer to work with Lua C API.](API#net-api-layer)
+* [Direct binding via Lambda expressions.](API#direct-binding)
+* [Binding via DLR.](API#dlr)
+* [.NET API Layer for Lua C API.](API#net-api-layer)
 
 ### Conari engine
 
-Starting with v1.3+, the LunaRoad now works via powerful [Conari engine](https://github.com/3F/Conari). We strongly recommend to use latest versions of Conari - **more speed, more features**.
+Modern versions will not require neither our API (Lua 5.4, 5.3, 5.2, 5.1, ...) nor something other from you at all. We will generate all your needs automatically at runtime.
 
-You can also get additional information from Wiki for Conari engine: https://github.com/3F/Conari/wiki
+This is possible because of [Conari](https://github.com/3F/Conari) *(read also [Conari/Wiki](https://github.com/3F/Conari/wiki) to get more related features for Lua).*
+
+Do whatever you love. Enjoy!

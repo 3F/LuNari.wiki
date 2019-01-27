@@ -1,28 +1,28 @@
-Architecture of LunaRoad provides a few ways to work with Lua API:
+Architecture of LuNari provides a few ways to work with Lua:
 
-* Direct binding via lambda-functions.
-* Direct binding via DLR.
-* And .NET API-layer to work with Lua C API.
+* Direct binding via Lambda expressions.
+* Binding via DLR.
+* .NET API Layer for Lua C API.
 
 ## Direct binding
 
-The LunaRoad already provides powerful and flexible binding between different versions via lambda-functions.
+LuNari provides flexible binding between different versions via Lambda expressions.
 
-It does not require the creation of any additional **delegate**. The LunaRoad will do it automatically instead of you.
+It does not require the creation of any additional **delegate**. The LuNari will do it automatically instead of you.
 
-Just use `bind<>` method and have fun !
+Just use `bind<>` method and have fun!
 
 ```csharp
 l.bind<...>("api-function")
 ```
 
-you already may invoke it immediately:
+invoke it immediately:
 
 ```csharp
 l.bind<Action<LuaState, string>>("setglobal")(L, "onKeyDown");
 ```
 
-or later:
+or use it later:
 
 ```csharp
 var set = l.bind<Action<LuaState, string>>("setglobal");
@@ -30,14 +30,14 @@ var set = l.bind<Action<LuaState, string>>("setglobal");
 set(L, "onKeyDown");
 ```
 
-### Types
+### Data Types
 
-The LunaRoad provides all necessary requirements to flexible binding.
+LuNari covers easily minimum requirements even for data types:
 
 * Basic signature:
 
 ```csharp
-l.bind<Action<LuaState, string>>("pushstring")(L, "Hello from LunaRoad !");
+l.bind<Action<LuaState, string>>("pushstring")(L, "Hello from LuNari !");
 ```
 
 * Return value:
@@ -54,57 +54,53 @@ CharPtr name = bind<FuncOut3<LuaState, int, size_t, IntPtr>>("tolstring")(L, 1, 
 string myName += name; // (IntPtr)name; .Raw; .Ansi; .Utf8; ...
 ```
 
-etc.
+and so on.
 
 All additional types you can find in:
 
 ```csharp
-net.r_eg.LunaRoad.Types
+net.r_eg.LuNari.Types;
+net.r_eg.Conari.Types;
 ```
 
 ## DLR
 
-DLR features are similar to lambda-functions above, except that an binding **fully** automatically generated at runtime ! 
+DLR features are similar to direct binding above, except **fully** automated binding generated at runtime by [Conari](https://github.com/3F/Conari)! 
 
-Something like - '.NET API-layer at runtime'. You don't need anything, simply:
+Something like ~'.NET API Layer at runtime'. ou do not need to do anything:
 
 ```csharp
-dlr.any_function_of_Lua(L, 123, "arg3", ...)
+d.any_function_of_Lua(L, 123, "arg3", ...)
 ```
 
-for return value:
+Sample for return value:
 
 ```csharp
-var data = dlr.any_function_of_Lua<return_type>(L, 123, "arg3", ...)
+var data = d.any_function_of_Lua<return_type>(L, 123, "arg3", ...)
 ```
 
 For example:
 
 ```csharp
-// all this will be generated at runtime:
-dlr.pushcclosure(L, onProc, 0);
-dlr.setglobal(L, "onKeyDown");
+// all this will be generated at runtime by LuNari:
+d.pushcclosure(L, onProc, 0);
+d.setglobal(L, "onKeyDown");
 ...
-LuaNumber num = dlr.tonumber<LuaNumber>(L, 7);
+LuaNumber num = d.tonumber<LuaNumber>(L, 7);
 ```
 
 ## .NET API-layer
 
 As you can see, even the `Direct binding` is the most easy way to work without additional overhead. 
 
-But, the LunaRoad is much more elegant, and also provides API-layer.
+But, LuNari aims to provide standardized use of Lua (5.4, 5.3, 5.2, 5.1, ...)
 
 ```
-net.r_eg.LunaRoad.API
+net.r_eg.LuNari.API
 ```
 
-It provides full standardization by specific Lua version (5.1, 5.2, 5.3, ... ) and flexible working between all of this (internal structure allows to feel free).
+Full standardization by specific Lua version and flexible working between them (our internal structure allows to feel free).
 
-Mainly, this works over `Direct binding` so you can also complete (fully) it with us. We're ready for your pull-requests !
+Open issue, or use [Pull Requests](API.Dev) for some Lua functions that still are not presented yet in our API Layer. 
 
-### How to - for developers of LunaRoad
-
-The LunaRoad controls the all interaction with user-scope by API of upper-layer (ILua51, ILua52, ILua53, ...)
-
-* [API-Dev](API.Dev)
-
+To contribute in API, read this: [API-Dev](API.Dev)
