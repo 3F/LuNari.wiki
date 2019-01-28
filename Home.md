@@ -12,6 +12,8 @@ Architecture of LuNari provides a few ways to work with Lua:
 * [Binding via DLR.](API#dlr)
 * [.NET API Layer for Lua C API.](API#net-api-layer)
 
+Here's also about [Data Types](API#data-types).
+
 ### Conari engine
 
 Modern versions will not require neither our API (Lua 5.4, 5.3, 5.2, 5.1, ...) nor something other from you at all. We will generate all your needs automatically at runtime.

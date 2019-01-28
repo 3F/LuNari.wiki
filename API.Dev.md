@@ -8,11 +8,46 @@
 
 ## How does it work
 
-API Layer works mainly over [Direct binding](API#direct-binding). LuNari controls the all interaction with user-scope by API of upper-layer (ILua51, ILua52, ILua53, ...)
+Actual logic to Lua was based mainly on [Direct binding](API#direct-binding). In turn, LuNari controls the all interaction with user-scope by API of upper-layer (ILua51, ILua52, ILua53, ...)
 
 `net.r_eg.LuNari.API`
 
-### Requirements
+### Key notes
+
+#### "Wet" Interfaces
+
+ILua_ interfaces are not inherited. It was in first alpha versions, **however**, modern LuNari follows a clear implementation within **LSP** principles.
+
+Therefore, instead of compact "dry" interfaces (ILua53 -> ILua52 -> ILua51) we separated them into a self-sufficient unit. Now, this is fully compatible layer only for specific Lua version.
+
+Lot of Lua functions will just repeat themselves from the previous interfaces. There is nothing easier than just using an inheritance for this case. But this is wrong way because of the following changes from different versions of Lua. For example: https://www.lua.org/manual/5.2/manual.html#8.3
+
+* lua_cpcall - removed in 5.2
+* lua_objlen - renamed, meet lua_rawlen in 5.2
+* Other changes like changed return-type **for the same signatures**, macros, etc.
+
+As you can see, an inheritance will at least aggregate lot of obsolete functions in the higher child, like for ILua53, and other future versions. **OR** we must go against the LSP principle o_o' Are you ready?
+
+Actually there are other options, like through **decorators** etc. But I really (n. the author of LuNari) don't want to complicate the logic for small things like this.
+
+So, 'as is' the different interfaces for different libraries.
+
+#### "Dry" Implementation
+
+LuNari still uses the dry principle where it's possible.
+
+Thus, implementation of interfaces (ILua51, ILua52, ILua53, ...) are dry as sand in the desert.
+
+It provides `Bridge<TAPI>` for common `LuaX` layer for requests through `Binder`. Finally we have only "dry" code for each part of Lua version: 
+
+* Func51; 
+* Func52 (Only differences from Func51); 
+* Func53 (Only differences from Func52);
+* ...
+
+`Binder` covers the final layer to use generated logic for library via `Core.IProvider` ([Conari engine](https://github.com/3F/Conari))
+
+### LuNari Requirements for new Lua functions
 
 1. Please use only lambda-functions instead of DLR because of [speed](https://github.com/3F/Conari/issues/10) and moreover, this is more transparent for debug.
 2. LuNari provides `LuNari.XML` file for each public release. Thus, please comment all your covered Lua function with related information from Lua documentation. XML format, e.g.:
@@ -67,7 +102,7 @@ public void pushnumber(LuaState L, LuaNumber n)
 
 **Note:** Please avoid `lua_` prefix from Lua function names because of used `bind<>`. For details, please read the documentation from Conari project.
 
-After, we only need to expose similar signatures for the remaining versions (e.g. ILua52, ILua53, ...)
+After, we only need to expose similar signatures for the remaining versions in other available ILua interfaces (e.g. ILua52, ILua53, ...). Read about "Wet" Interfaces above.
 
 [ Done ]
 
@@ -87,7 +122,9 @@ For this or similar case we just need to implement it as **virtual** method and 
 
 ### Different return-types
 
-When we have the same signature with different return-types. As you should know, we can't just override it, for example:
+*When we have the same signature with different return-types.*
+
+As you should know, we can't just override it, for example:
 
 * [lua_pushstring](https://www.lua.org/manual/5.1/manual.html#lua_pushstring) 5.1:
 
@@ -103,20 +140,15 @@ const char *lua_pushstring (lua_State *L, const char *s);
 
 #### Solutions
 
-So, what to do for this case:
-
 The latest changes provides `_.LuaState`(LunaRoad: `Rt_.`) special type which is a simple wrapper to original `LuaState`. 
 
 As the most transparent way for end-users, now we can avoid this problems because LuaState is required arg for most cases.
 
 However, you also should know about **other possible ways**:
 
-1. Replace method only in child object ('new' keyword) - be careful, it cannot be really overridden (just replaced as `new` method). But, for our case it's also a correct variant with API of upper layer! And it was before with `internalWarning` tags, but anyway, it does not give guarantee the predictability or safety in future at all.
-1. The most right way - to avoid classic horizontal inheritance by all abstract FuncX objects at all. For example, the Mixin pattern and Traits should help, or similar...
+1. Replacing method only in child object: Be careful, it cannot be really overridden ('new' keyword). For our case it's also a correct option for API of upper layer. **But** anyway, it does not give guarantee the predictability or safety in future at all. Not to mention LSP... So, we will not.
+1. The most right way: Avoid classical horizontal inheritance by all abstract FuncX objects at all. For example, the Mixin pattern and Traits should help, or similar...
 
 ```csharp
 internal abstract class Func51: LuaX, ILua51
 ```
-
-The Traits is most powerful variant than mixin, you can also check it, for example, in PHP lang that supports traits by compiler, etc. :)
-
