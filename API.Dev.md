@@ -50,7 +50,7 @@ It provides `Bridge<TAPI>` for common `LuaX` layer for requests through `Binder`
 ### LuNari Requirements for new Lua functions
 
 1. Please use only lambda-functions instead of DLR because of [speed](https://github.com/3F/Conari/issues/10) and moreover, this is more transparent for debug.
-2. LuNari provides `LuNari.XML` file for each public release. Thus, please comment all your covered Lua function with related information from Lua documentation. XML format, e.g.:
+2. LuNari provides `LuNari.XML` file for each public release. Thus, please comment all your covered Lua function with related information from Lua documentation. XML format, as follow:
 
 ```csharp
 /// <summary>
@@ -66,12 +66,33 @@ It provides `Bridge<TAPI>` for common `LuaX` layer for requests through `Binder`
 public int rawgeti(LuaState L, int index, LuaInteger n)
 ```
 
+Note: `[-o, +p, x]` [ [?](https://www.lua.org/manual/5.3/manual.html#4.8) ] Please add this + original signature of added lua function. Then basic description, and optionaly describe arguments/return value.
+
+* If it's a macro(*macro definition*, read below), please add related remark.
+
+All this can be found in official documentation.
+
 Here's API of Lua:
 
-* [v5.1](https://www.lua.org/manual/5.1/manual.html#3)
-* [v5.2](https://www.lua.org/manual/5.2/manual.html#4)
-* [v5.3](https://www.lua.org/manual/5.3/manual.html#4)
-* ...
+* Lua [ [5.1](https://www.lua.org/manual/5.1/manual.html#3) ]; [ [5.2](https://www.lua.org/manual/5.2/manual.html#4) ]; [ [5.3](https://www.lua.org/manual/5.3/manual.html#4) ]; ...
+
+#### Map of Data types
+
+```csharp
+net.r_eg.LuNari.Types;
+net.r_eg.Conari.Types;
+```
+
+Lua             | arg in                    |  arg out / return
+----------------|---------------------------|-----------
+lua_State*      | LuaState                  | LuaState 
+const char*     | **string** / CharPtr      | **CharPtr**
+lua_Integer     | LuaInteger                | LuaInteger 
+lua_Number      | LuaNumber                 | LuaNumber 
+lua_CFunction   | LuaCFunction              | LuaCFunction 
+int             | int                       | int 
+size_t          | size_t                    | size_t 
+... | ... | ...
 
 ### Basic example
 
@@ -152,3 +173,59 @@ However, you also should know about **other possible ways**:
 ```csharp
 internal abstract class Func51: LuaX, ILua51
 ```
+
+### C macro definition
+
+Some part of Lua API exists as macro definitions. But LuNari will provide support even for this.
+Therefore, we need to use the same internal logic instead of request to engine. For example:
+
+```cpp
+void lua_setglobal (lua_State *L, const char *name);
+```
+
+Lua 5.1 declares `lua_setglobal` as macro: 
+
+```cpp
+#define lua_setglobal(L,s)   lua_setfield(L, LUA_GLOBALSINDEX, s)
+```
+
+But, starting from 5.2 it's c-exported function now.
+
+#### Solution
+
+Use the same declaration for all available ILua interfaces as:
+
+```csharp
+void setglobal(LuaState L, string name);
+```
+
+Then, implement ILua51:
+
+```csharp
+public virtual void setglobal(LuaState L, string name)
+{
+    setfield(L, LuaH.LUA_GLOBALSINDEX, name);
+}
+```
+
+where `setfield` should point to already covered lua function:
+
+```csharp
+public void setfield(LuaState L, int index, string k)
+{
+    bind<Action<LuaState, int, string>>("setfield")(L, index, k);
+}
+```
+
+Now, implement ILua52 as normal request to Lua API:
+
+```csharp
+public override void setglobal(LuaState L, string name)
+{
+    bind<Action<LuaState, string>>("setglobal")(L, name); // Only for Lua 5.2+
+}
+```
+
+Finally ILua53+ will just use the latest ILua52 logic.
+
+[ Done ]

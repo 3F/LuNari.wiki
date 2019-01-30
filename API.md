@@ -54,14 +54,23 @@ CharPtr name = bind<FuncOut3<LuaState, int, size_t, IntPtr>>("tolstring")(L, 1, 
 string myName += name; // (IntPtr)name; .Raw; .Ansi; .Utf8; ...
 ```
 
-and so on.
-
 All additional types you can find in:
 
 ```csharp
 net.r_eg.LuNari.Types;
 net.r_eg.Conari.Types;
 ```
+
+Lua             | arg in                    |  arg out / return
+----------------|---------------------------|-----------
+lua_State*      | LuaState                  | LuaState 
+const char*     | **string** / CharPtr      | **CharPtr**
+lua_Integer     | LuaInteger                | LuaInteger 
+lua_Number      | LuaNumber                 | LuaNumber 
+lua_CFunction   | LuaCFunction              | LuaCFunction 
+int             | int                       | int 
+size_t          | size_t                    | size_t 
+... | ... | ...
 
 ## DLR
 
